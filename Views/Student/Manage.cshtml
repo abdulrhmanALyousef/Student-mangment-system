@@ -1,0 +1,99 @@
+@{
+    ViewData["Title"] = "Manage Student Courses";
+    var student = ViewBag.Student as TrackAttend.Models.Student;
+    var enrolledCourses = (ViewBag.EnrolledCourses as List<TrackAttend.Models.Course>) ?? new List<TrackAttend.Models.Course>();
+    var availableCourses = (ViewBag.AvailableCourses as List<TrackAttend.Models.Course>) ?? new List<TrackAttend.Models.Course>();
+}
+
+<div class="container mt-5">
+    @if (student != null)
+    {
+        <h2>@student.Name - Course Management</h2>
+        <p class="text-muted">Class: <strong>@student.Class</strong> | Phone: <strong>@student.ContactInfo</strong></p>
+        
+        <hr />
+
+        <div class="row">
+            <!-- Enrolled Courses -->
+            <div class="col-md-6">
+                <h4 class="mb-4">📚 Enrolled Courses (@enrolledCourses.Count)</h4>
+                @if (enrolledCourses.Any())
+                {
+                    <div class="list-group">
+                        @foreach (var course in enrolledCourses)
+                        {
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h6 class="mb-1">@course.CourseName</h6>
+                                        <p class="mb-1 text-secondary"><small>Instructor: @course.Instructor</small></p>
+                                        @if (!string.IsNullOrEmpty(course.Description))
+                                        {
+                                            <p class="mb-0 text-muted"><small>@course.Description</small></p>
+                                        }
+                                    </div>
+                                    <form method="post" action="@Url.Action("RemoveCourse", "Student")" style="display:inline;">
+                                        <input type="hidden" name="studentID" value="@student.StudentID" />
+                                        <input type="hidden" name="courseID" value="@course.CourseID" />
+                                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Remove this course?')">
+                                            Remove
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-info">No enrolled courses yet.</div>
+                }
+            </div>
+
+            <!-- Available Courses -->
+            <div class="col-md-6">
+                <h4 class="mb-4">➕ Available Courses (@availableCourses.Count)</h4>
+                @if (availableCourses.Any())
+                {
+                    <div class="list-group">
+                        @foreach (var course in availableCourses)
+                        {
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h6 class="mb-1">@course.CourseName</h6>
+                                        <p class="mb-1 text-secondary"><small>Instructor: @course.Instructor</small></p>
+                                        @if (!string.IsNullOrEmpty(course.Description))
+                                        {
+                                            <p class="mb-0 text-muted"><small>@course.Description</small></p>
+                                        }
+                                    </div>
+                                    <form method="post" action="@Url.Action("EnrollCourse", "Student")" style="display:inline;">
+                                        <input type="hidden" name="studentID" value="@student.StudentID" />
+                                        <input type="hidden" name="courseID" value="@course.CourseID" />
+                                        <button type="submit" class="btn btn-sm btn-success">
+                                            Enroll
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-success">Student is enrolled in all courses!</div>
+                }
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <a href="@Url.Action("Index", "Student")" class="btn btn-secondary">Back to Students</a>
+            <a href="@Url.Action("Edit", "Student", new { id = student.StudentID })" class="btn btn-primary">Edit Info</a>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-danger">Student not found.</div>
+    }
+</div>

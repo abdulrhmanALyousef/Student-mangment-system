@@ -1,0 +1,75 @@
+@using System.Linq
+@model List<TrackAttend.Models.Student>
+
+@{
+    ViewData["Title"] = "Add Students to Course";
+    var course = ViewBag.Course as TrackAttend.Models.Course;
+    var enrolledStudentIds = ViewBag.EnrolledStudentIds as List<int> ?? new List<int>();
+}
+
+<div class="container mt-5">
+    <h2>Add Students to <strong>@course?.CourseName</strong></h2>
+    <p class="text-muted">Instructor: <strong>@course?.Instructor</strong></p>
+    @if (!string.IsNullOrEmpty(course?.Description))
+    {
+        <p class="text-muted">@course.Description</p>
+    }
+
+    <hr />
+
+    <form method="post">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Select Students to Enroll (@Model.Count)</h5>
+            </div>
+            <div class="card-body">
+                @if (Model.Any())
+                {
+                    <div class="list-group">
+                        @foreach (var student in Model)
+                        {
+                            var isChecked = enrolledStudentIds.Contains(student.StudentID);
+                            <label class="list-group-item">
+                                <input type="checkbox" 
+                                       name="selectedStudents" 
+                                       value="@student.StudentID" 
+                                       @(isChecked ? "checked" : "") 
+                                       class="form-check-input me-2" />
+                                <span>
+                                    <strong>@student.Name</strong>
+                                    <br />
+                                    <small class="text-muted">Class: @student.Class | Phone: @student.ContactInfo</small>
+                                </span>
+                            </label>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-info">No students available.</div>
+                }
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <button type="submit" class="btn btn-success">✓ Save Enrollments</button>
+            <a href="@Url.Action("Index", "Course")" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<style>
+    .list-group-item {
+        cursor: pointer;
+        transition: background-color 0.2s;
+    }
+    
+    .list-group-item:hover {
+        background-color: #f8f9fa;
+    }
+    
+    .list-group-item input[type="checkbox"]:checked {
+        background-color: #198754;
+        border-color: #198754;
+    }
+</style>

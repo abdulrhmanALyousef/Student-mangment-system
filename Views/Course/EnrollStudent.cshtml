@@ -1,0 +1,77 @@
+@model IEnumerable<TrackAttend.Models.Student>
+
+@{
+    ViewData["Title"] = "Enroll Students";
+    var course = ViewBag.Course as TrackAttend.Models.Course;
+    var enrolledStudents = ViewBag.EnrolledStudents as List<TrackAttend.Models.StudentCourse>;
+}
+
+<div class="container mt-5">
+    <h2>Enroll Students in @course?.CourseName</h2>
+    <hr />
+
+    <div class="row">
+        <div class="col-md-6">
+            <h4>Available Students</h4>
+            @if (Model.Any())
+            {
+                <form asp-action="EnrollStudent" asp-route-id="@course?.CourseID" method="post">
+                    <div class="mb-3">
+                        <select name="studentID" class="form-control" required>
+                            <option value="">-- Select a student --</option>
+                            @foreach (var student in Model)
+                            {
+                                <option value="@student.StudentID">@student.Name (@student.Class)</option>
+                            }
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-success">Enroll Student</button>
+                </form>
+            }
+            else
+            {
+                <div class="alert alert-info">All students are already enrolled in this course.</div>
+            }
+        </div>
+
+        <div class="col-md-6">
+            <h4>Enrolled Students (@enrolledStudents?.Count)</h4>
+            @if (enrolledStudents?.Any() == true)
+            {
+                <table class="table table-sm table-striped">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Name</th>
+                            <th>Class</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var enrollment in enrolledStudents)
+                        {
+                            <tr>
+                                <td>@enrollment.Student?.Name</td>
+                                <td>@enrollment.Student?.Class</td>
+                                <td>
+                                    <form asp-action="RemoveStudent" method="post" style="display:inline;">
+                                        <input type="hidden" name="courseID" value="@course?.CourseID" />
+                                        <input type="hidden" name="studentID" value="@enrollment.StudentID" />
+                                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Remove this student?')">Remove</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <div class="alert alert-info">No students enrolled yet.</div>
+            }
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <a asp-action="Index" class="btn btn-secondary">Back to Courses</a>
+    </div>
+</div>
